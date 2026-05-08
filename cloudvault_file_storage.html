@@ -1,0 +1,530 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  #app { display: flex; height: 620px; background: var(--color-background-tertiary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; }
+  
+  /* Sidebar */
+  #sidebar { width: 220px; background: var(--color-background-primary); border-right: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; flex-shrink: 0; }
+  .logo { padding: 18px 16px 14px; display: flex; align-items: center; gap: 8px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .logo-icon { width: 28px; height: 28px; background: #185FA5; border-radius: 7px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon i { color: #fff; font-size: 14px; }
+  .logo-text { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
+  .logo-text span { color: #185FA5; }
+  
+  .upload-btn { margin: 12px; padding: 9px 12px; background: #185FA5; color: #fff; border: none; border-radius: var(--border-radius-md); cursor: pointer; font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 7px; transition: background 0.15s; }
+  .upload-btn:hover { background: #0C447C; }
+  .upload-btn i { font-size: 15px; }
+  
+  .nav-section { padding: 8px 0; flex: 1; overflow-y: auto; }
+  .nav-label { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); padding: 6px 16px 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 16px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; border-radius: 6px; margin: 1px 6px; transition: background 0.1s; }
+  .nav-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .nav-item.active { background: #E6F1FB; color: #185FA5; font-weight: 500; }
+  .nav-item i { font-size: 16px; width: 18px; }
+  .nav-item .badge { margin-left: auto; font-size: 11px; background: var(--color-background-secondary); color: var(--color-text-secondary); padding: 1px 7px; border-radius: 20px; }
+  .nav-item.active .badge { background: #B5D4F4; color: #185FA5; }
+  
+  .storage-box { margin: 10px 12px 14px; padding: 10px 12px; background: var(--color-background-secondary); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-tertiary); }
+  .storage-label { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 7px; display: flex; justify-content: space-between; }
+  .storage-bar { height: 5px; background: var(--color-border-tertiary); border-radius: 10px; overflow: hidden; }
+  .storage-fill { height: 100%; width: 62%; background: #185FA5; border-radius: 10px; }
+  .storage-info { font-size: 11px; color: var(--color-text-tertiary); margin-top: 5px; }
+  
+  /* Main */
+  #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  
+  .topbar { padding: 12px 18px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 12px; }
+  .breadcrumb { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--color-text-secondary); flex: 1; }
+  .breadcrumb span { cursor: pointer; }
+  .breadcrumb span:last-child { color: var(--color-text-primary); font-weight: 500; }
+  .breadcrumb span:hover:not(:last-child) { color: #185FA5; }
+  .breadcrumb .sep { color: var(--color-text-tertiary); font-size: 11px; }
+  
+  .search-box { display: flex; align-items: center; gap: 7px; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 7px 11px; width: 220px; }
+  .search-box input { border: none; background: transparent; font-size: 13px; color: var(--color-text-primary); outline: none; width: 100%; }
+  .search-box input::placeholder { color: var(--color-text-tertiary); }
+  .search-box i { font-size: 15px; color: var(--color-text-tertiary); flex-shrink: 0; }
+  
+  .view-toggles { display: flex; gap: 2px; }
+  .vtog { width: 30px; height: 30px; border: 0.5px solid var(--color-border-tertiary); border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--color-background-primary); color: var(--color-text-secondary); font-size: 15px; transition: background 0.1s; }
+  .vtog:hover { background: var(--color-background-secondary); }
+  .vtog.active { background: #E6F1FB; color: #185FA5; border-color: #B5D4F4; }
+  
+  /* Content */
+  #content { flex: 1; overflow-y: auto; padding: 16px 18px; }
+  
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .section-title { font-size: 12px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; }
+  .section-action { font-size: 12px; color: #185FA5; cursor: pointer; }
+  .section-action:hover { text-decoration: underline; }
+  
+  /* Folder Grid */
+  .folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-bottom: 20px; }
+  .folder-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 14px 12px; cursor: pointer; transition: border-color 0.15s, background 0.1s; position: relative; }
+  .folder-card:hover { border-color: var(--color-border-secondary); background: var(--color-background-secondary); }
+  .folder-card.selected { border-color: #378ADD; background: #E6F1FB; }
+  .folder-icon { font-size: 26px; color: #EF9F27; margin-bottom: 8px; }
+  .folder-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .folder-meta { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+  .folder-card .folder-menu { position: absolute; top: 8px; right: 8px; opacity: 0; font-size: 14px; color: var(--color-text-secondary); cursor: pointer; }
+  .folder-card:hover .folder-menu { opacity: 1; }
+  
+  /* File List */
+  .file-list { display: flex; flex-direction: column; gap: 2px; }
+  .file-row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: var(--border-radius-md); cursor: pointer; border: 0.5px solid transparent; transition: background 0.1s; }
+  .file-row:hover { background: var(--color-background-primary); border-color: var(--color-border-tertiary); }
+  .file-row.selected { background: #E6F1FB; border-color: #B5D4F4; }
+  .file-icon-wrap { width: 32px; height: 32px; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .file-icon-wrap i { font-size: 16px; }
+  .fi-pdf { background: #FAECE7; } .fi-pdf i { color: #D85A30; }
+  .fi-img { background: #EAF3DE; } .fi-img i { color: #639922; }
+  .fi-doc { background: #E6F1FB; } .fi-doc i { color: #185FA5; }
+  .fi-sheet { background: #EAF3DE; } .fi-sheet i { color: #3B6D11; }
+  .fi-video { background: #FBEAF0; } .fi-video i { color: #D4537E; }
+  .fi-zip { background: #FAEEDA; } .fi-zip i { color: #BA7517; }
+  .fi-code { background: #EEEDFE; } .fi-code i { color: #534AB7; }
+  .fi-default { background: var(--color-background-secondary); } .fi-default i { color: var(--color-text-secondary); }
+  
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-sub { font-size: 11px; color: var(--color-text-tertiary); margin-top: 1px; }
+  .file-size { font-size: 12px; color: var(--color-text-secondary); width: 60px; text-align: right; }
+  .file-date { font-size: 12px; color: var(--color-text-secondary); width: 90px; text-align: right; }
+  .file-actions { display: flex; gap: 4px; opacity: 0; }
+  .file-row:hover .file-actions { opacity: 1; }
+  .file-actions button { width: 26px; height: 26px; border: none; background: transparent; border-radius: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--color-text-secondary); transition: background 0.1s; }
+  .file-actions button:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  
+  /* Grid View */
+  .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .file-grid-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; cursor: pointer; transition: border-color 0.15s; }
+  .file-grid-card:hover { border-color: var(--color-border-secondary); }
+  .file-grid-card.selected { border-color: #378ADD; }
+  .file-grid-thumb { height: 90px; display: flex; align-items: center; justify-content: center; background: var(--color-background-secondary); }
+  .file-grid-thumb i { font-size: 32px; }
+  .file-grid-info { padding: 8px 10px; }
+  .file-grid-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-grid-meta { font-size: 11px; color: var(--color-text-tertiary); margin-top: 2px; }
+  
+  /* Status bar */
+  .statusbar { padding: 7px 18px; background: var(--color-background-primary); border-top: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; gap: 14px; font-size: 11px; color: var(--color-text-tertiary); }
+  .statusbar .sel-info { color: #185FA5; font-weight: 500; }
+  .statusbar .dot { color: var(--color-border-secondary); }
+  
+  /* Upload area */
+  #drop-overlay { display: none; position: absolute; inset: 0; background: rgba(24,95,165,0.08); border: 2px dashed #378ADD; border-radius: var(--border-radius-lg); z-index: 10; align-items: center; justify-content: center; flex-direction: column; gap: 8px; pointer-events: none; }
+  #drop-overlay i { font-size: 32px; color: #185FA5; }
+  #drop-overlay span { font-size: 14px; font-weight: 500; color: #185FA5; }
+  #main { position: relative; }
+  
+  /* Context menu */
+  #ctx-menu { display: none; position: fixed; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 4px; min-width: 160px; z-index: 100; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  .ctx-item { display: flex; align-items: center; gap: 8px; padding: 7px 11px; font-size: 13px; color: var(--color-text-secondary); cursor: pointer; border-radius: 5px; }
+  .ctx-item:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .ctx-item i { font-size: 15px; width: 16px; }
+  .ctx-sep { height: 0.5px; background: var(--color-border-tertiary); margin: 4px 0; }
+  .ctx-item.danger { color: #D85A30; }
+  .ctx-item.danger:hover { background: #FAECE7; }
+  
+  /* Toast */
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #2C2C2A; color: #F1EFE8; padding: 9px 18px; border-radius: var(--border-radius-md); font-size: 13px; display: none; z-index: 200; white-space: nowrap; }
+  
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--color-border-tertiary); border-radius: 10px; }
+</style>
+
+<h2 class="sr-only">CloudVault — mini cloud file storage system with folders, files, search, and upload</h2>
+
+<div id="app">
+  <div id="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><i class="ti ti-cloud" aria-hidden="true"></i></div>
+      <div class="logo-text">Cloud<span>Vault</span></div>
+    </div>
+    <button class="upload-btn" onclick="triggerUpload()"><i class="ti ti-plus" aria-hidden="true"></i> New upload</button>
+    <input type="file" id="file-input" multiple style="display:none" onchange="handleFileInput(event)">
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="nav('my-drive')"><i class="ti ti-brand-google-drive" aria-hidden="true"></i> My Drive <span class="badge">47</span></div>
+      <div class="nav-item" onclick="nav('shared')"><i class="ti ti-users" aria-hidden="true"></i> Shared with me <span class="badge">12</span></div>
+      <div class="nav-item" onclick="nav('recent')"><i class="ti ti-clock" aria-hidden="true"></i> Recent</div>
+      <div class="nav-item" onclick="nav('starred')"><i class="ti ti-star" aria-hidden="true"></i> Starred <span class="badge">5</span></div>
+      <div class="nav-label" style="margin-top:6px">Folders</div>
+      <div class="nav-item" onclick="openFolder('Projects')"><i class="ti ti-folder" aria-hidden="true"></i> Projects</div>
+      <div class="nav-item" onclick="openFolder('Design')"><i class="ti ti-folder" aria-hidden="true"></i> Design</div>
+      <div class="nav-item" onclick="openFolder('Archive')"><i class="ti ti-folder" aria-hidden="true"></i> Archive</div>
+      <div class="nav-label" style="margin-top:6px">System</div>
+      <div class="nav-item" onclick="nav('trash')"><i class="ti ti-trash" aria-hidden="true"></i> Trash <span class="badge" id="trash-badge">0</span></div>
+    </div>
+    <div class="storage-box">
+      <div class="storage-label"><span>Storage</span><span id="storage-pct">62%</span></div>
+      <div class="storage-bar"><div class="storage-fill" id="storage-fill" style="width:62%"></div></div>
+      <div class="storage-info" id="storage-info">9.4 GB of 15 GB used</div>
+    </div>
+  </div>
+
+  <div id="main" ondragover="onDragOver(event)" ondragleave="onDragLeave(event)" ondrop="onDrop(event)">
+    <div id="drop-overlay"><i class="ti ti-cloud-upload" aria-hidden="true"></i><span>Drop files to upload</span></div>
+    
+    <div class="topbar">
+      <div class="breadcrumb" id="breadcrumb">
+        <span onclick="nav('my-drive')">My Drive</span>
+      </div>
+      <div class="search-box">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input type="text" placeholder="Search files…" id="search-input" oninput="doSearch(this.value)">
+      </div>
+      <div class="view-toggles">
+        <div class="vtog" id="vtog-list" onclick="setView('list')" title="List view"><i class="ti ti-list" aria-hidden="true"></i></div>
+        <div class="vtog active" id="vtog-grid" onclick="setView('grid')" title="Grid view"><i class="ti ti-layout-grid" aria-hidden="true"></i></div>
+      </div>
+    </div>
+
+    <div id="content" oncontextmenu="onContentCtx(event)"></div>
+
+    <div class="statusbar">
+      <span id="status-count">47 items</span>
+      <span class="dot">·</span>
+      <span id="sel-info"></span>
+      <span style="flex:1"></span>
+      <span><i class="ti ti-lock" aria-hidden="true" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>Encrypted</span>
+    </div>
+  </div>
+</div>
+
+<div id="ctx-menu">
+  <div class="ctx-item" onclick="ctxAction('open')"><i class="ti ti-folder-open" aria-hidden="true"></i> Open</div>
+  <div class="ctx-item" onclick="ctxAction('download')"><i class="ti ti-download" aria-hidden="true"></i> Download</div>
+  <div class="ctx-item" onclick="ctxAction('share')"><i class="ti ti-share" aria-hidden="true"></i> Share</div>
+  <div class="ctx-item" onclick="ctxAction('rename')"><i class="ti ti-pencil" aria-hidden="true"></i> Rename</div>
+  <div class="ctx-item" onclick="ctxAction('star')"><i class="ti ti-star" aria-hidden="true"></i> <span id="ctx-star-label">Add to starred</span></div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item" onclick="ctxAction('copy')"><i class="ti ti-copy" aria-hidden="true"></i> Make a copy</div>
+  <div class="ctx-item" onclick="ctxAction('move')"><i class="ti ti-arrows-move" aria-hidden="true"></i> Move to</div>
+  <div class="ctx-sep"></div>
+  <div class="ctx-item danger" onclick="ctxAction('delete')"><i class="ti ti-trash" aria-hidden="true"></i> Move to trash</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const folders = [
+  { id:'f1', name:'Projects', items:14, modified:'May 6, 2026', starred:false },
+  { id:'f2', name:'Design Assets', items:38, modified:'May 5, 2026', starred:true },
+  { id:'f3', name:'Archive', items:9, modified:'Apr 28, 2026', starred:false },
+  { id:'f4', name:'Reports', items:6, modified:'May 7, 2026', starred:false },
+];
+
+const files = [
+  { id:'file1', name:'Q2 Budget Review.pdf', type:'pdf', size:'2.4 MB', modified:'May 7, 2026', starred:false },
+  { id:'file2', name:'Brand Guidelines v3.pdf', type:'pdf', size:'8.1 MB', modified:'May 6, 2026', starred:true },
+  { id:'file3', name:'Team Photo 2026.jpg', type:'img', size:'3.7 MB', modified:'May 5, 2026', starred:false },
+  { id:'file4', name:'Product Roadmap.docx', type:'doc', size:'512 KB', modified:'May 5, 2026', starred:true },
+  { id:'file5', name:'Sales Data Q1.xlsx', type:'sheet', size:'1.1 MB', modified:'May 4, 2026', starred:false },
+  { id:'file6', name:'Onboarding Video.mp4', type:'video', size:'145 MB', modified:'May 3, 2026', starred:false },
+  { id:'file7', name:'deploy.sh', type:'code', size:'8 KB', modified:'May 2, 2026', starred:false },
+  { id:'file8', name:'assets-backup.zip', type:'zip', size:'22 MB', modified:'Apr 30, 2026', starred:false },
+  { id:'file9', name:'Meeting Notes May.docx', type:'doc', size:'84 KB', modified:'May 7, 2026', starred:false },
+  { id:'file10', name:'Logo Final.png', type:'img', size:'1.2 MB', modified:'May 1, 2026', starred:true },
+];
+
+let currentView = 'grid';
+let selected = new Set();
+let currentSection = 'my-drive';
+let currentFolder = null;
+let trashItems = [];
+let ctxTarget = null;
+let searchQuery = '';
+
+const typeIcons = { pdf:'ti-file-type-pdf', img:'ti-photo', doc:'ti-file-type-docx', sheet:'ti-file-spreadsheet', video:'ti-video', zip:'ti-file-zip', code:'ti-code', default:'ti-file' };
+const typeClass = { pdf:'fi-pdf', img:'fi-img', doc:'fi-doc', sheet:'fi-sheet', video:'fi-video', zip:'fi-zip', code:'fi-code', default:'fi-default' };
+
+function getIcon(type) { return typeIcons[type] || typeIcons.default; }
+function getCls(type) { return typeClass[type] || typeClass.default; }
+
+function render() {
+  const content = document.getElementById('content');
+  let filteredFiles = files.filter(f => !trashItems.includes(f.id));
+  let filteredFolders = folders.filter(f => !trashItems.includes(f.id));
+
+  if (searchQuery) {
+    filteredFiles = filteredFiles.filter(f => f.name.toLowerCase().includes(searchQuery));
+    filteredFolders = filteredFolders.filter(f => f.name.toLowerCase().includes(searchQuery));
+  }
+
+  if (currentSection === 'starred') {
+    filteredFiles = filteredFiles.filter(f => f.starred);
+    filteredFolders = filteredFolders.filter(f => f.starred);
+  }
+  if (currentSection === 'recent') {
+    filteredFolders = [];
+    filteredFiles = [...filteredFiles].slice(0,6);
+  }
+  if (currentSection === 'trash') {
+    content.innerHTML = renderTrash(); updateStatus(); return;
+  }
+  if (currentSection === 'shared') {
+    filteredFolders = filteredFolders.slice(0,2);
+    filteredFiles = filteredFiles.slice(0,4);
+  }
+
+  if (currentFolder) {
+    filteredFolders = [];
+    filteredFiles = filteredFiles.slice(0,5);
+  }
+
+  let html = '';
+  if (filteredFolders.length && currentView !== 'grid') {
+    html += `<div class="section-header"><span class="section-title">Folders</span></div>`;
+    html += `<div class="folder-grid" style="margin-bottom:20px">` + filteredFolders.map(f => `
+      <div class="folder-card${selected.has(f.id)?' selected':''}" data-id="${f.id}" onclick="selectItem(event,'${f.id}')" ondblclick="openFolder('${f.name}')" oncontextmenu="onItemCtx(event,'${f.id}')">
+        <i class="ti ti-folder-filled folder-icon" aria-hidden="true"></i>
+        <div class="folder-name">${f.name}</div>
+        <div class="folder-meta">${f.items} items</div>
+        <i class="ti ti-dots folder-menu" aria-hidden="true"></i>
+        ${f.starred ? '<i class="ti ti-star-filled" style="position:absolute;top:8px;right:28px;font-size:12px;color:#EF9F27" aria-hidden="true"></i>' : ''}
+      </div>`).join('') + `</div>`;
+  }
+
+  if (currentView === 'grid') {
+    if (filteredFolders.length) {
+      html += `<div class="section-header"><span class="section-title">Folders</span></div>`;
+      html += `<div class="file-grid" style="margin-bottom:20px">` + filteredFolders.map(f => `
+        <div class="file-grid-card${selected.has(f.id)?' selected':''}" data-id="${f.id}" onclick="selectItem(event,'${f.id}')" ondblclick="openFolder('${f.name}')" oncontextmenu="onItemCtx(event,'${f.id}')">
+          <div class="file-grid-thumb" style="background:#FAEEDA">
+            <i class="ti ti-folder-filled" style="color:#EF9F27;font-size:36px" aria-hidden="true"></i>
+          </div>
+          <div class="file-grid-info">
+            <div class="file-grid-name">${f.name}</div>
+            <div class="file-grid-meta">${f.items} items · ${f.modified}</div>
+          </div>
+        </div>`).join('') + `</div>`;
+    }
+    if (filteredFiles.length) {
+      html += `<div class="section-header"><span class="section-title">Files</span></div>`;
+      html += `<div class="file-grid">` + filteredFiles.map(f => `
+        <div class="file-grid-card${selected.has(f.id)?' selected':''}" data-id="${f.id}" onclick="selectItem(event,'${f.id}')" oncontextmenu="onItemCtx(event,'${f.id}')">
+          <div class="file-grid-thumb ${getCls(f.type)}">
+            <i class="ti ${getIcon(f.type)}" aria-hidden="true"></i>
+          </div>
+          <div class="file-grid-info">
+            <div class="file-grid-name">${f.name}</div>
+            <div class="file-grid-meta">${f.size} · ${f.modified}</div>
+          </div>
+        </div>`).join('') + `</div>`;
+    }
+  } else {
+    if (filteredFiles.length) {
+      html += `<div class="section-header"><span class="section-title">Files</span></div>`;
+      html += `<div class="file-list">` + filteredFiles.map(f => `
+        <div class="file-row${selected.has(f.id)?' selected':''}" data-id="${f.id}" onclick="selectItem(event,'${f.id}')" oncontextmenu="onItemCtx(event,'${f.id}')">
+          <div class="file-icon-wrap ${getCls(f.type)}"><i class="ti ${getIcon(f.type)}" aria-hidden="true"></i></div>
+          <div class="file-info">
+            <div class="file-name">${f.name}${f.starred?'<i class="ti ti-star-filled" style="color:#EF9F27;font-size:11px;margin-left:6px;vertical-align:1px" aria-hidden="true"></i>':''}</div>
+            <div class="file-sub">Modified ${f.modified}</div>
+          </div>
+          <div class="file-size">${f.size}</div>
+          <div class="file-date">${f.modified}</div>
+          <div class="file-actions">
+            <button title="Share" onclick="event.stopPropagation();toast('Share link copied!')"><i class="ti ti-share" aria-hidden="true"></i></button>
+            <button title="Download" onclick="event.stopPropagation();toast('Downloading ${f.name}')"><i class="ti ti-download" aria-hidden="true"></i></button>
+            <button title="More" onclick="event.stopPropagation();onItemCtx(event,'${f.id}')"><i class="ti ti-dots-vertical" aria-hidden="true"></i></button>
+          </div>
+        </div>`).join('') + `</div>`;
+    }
+  }
+
+  if (!filteredFiles.length && !filteredFolders.length) {
+    html = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px;gap:10px">
+      <i class="ti ti-cloud-off" style="font-size:40px;color:var(--color-text-tertiary)" aria-hidden="true"></i>
+      <div style="font-size:14px;font-weight:500;color:var(--color-text-secondary)">${searchQuery ? 'No results for "'+searchQuery+'"' : 'Nothing here yet'}</div>
+      <div style="font-size:12px;color:var(--color-text-tertiary)">${searchQuery ? 'Try a different search term' : 'Upload files to get started'}</div>
+    </div>`;
+  }
+
+  content.innerHTML = html;
+  updateStatus();
+}
+
+function renderTrash() {
+  if (!trashItems.length) return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:280px;gap:10px">
+    <i class="ti ti-trash" style="font-size:40px;color:var(--color-text-tertiary)" aria-hidden="true"></i>
+    <div style="font-size:14px;font-weight:500;color:var(--color-text-secondary)">Trash is empty</div>
+  </div>`;
+  const allItems = [...files, ...folders];
+  const trashed = trashItems.map(id => allItems.find(i => i.id===id)).filter(Boolean);
+  return `<div style="margin-bottom:12px;display:flex;align-items:center;justify-content:space-between">
+    <span style="font-size:12px;color:var(--color-text-secondary)">${trashed.length} item${trashed.length!==1?'s':''} in trash</span>
+    <button onclick="emptyTrash()" style="font-size:12px;color:#D85A30;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:4px">Empty trash</button>
+  </div>
+  <div class="file-list">`+trashed.map(f=>`
+    <div class="file-row">
+      <div class="file-icon-wrap ${getCls(f.type)||'fi-default'}"><i class="ti ${getIcon(f.type)||'ti-file'}" aria-hidden="true"></i></div>
+      <div class="file-info"><div class="file-name">${f.name}</div><div class="file-sub">Deleted recently</div></div>
+      <button onclick="restoreItem('${f.id}')" style="font-size:12px;background:none;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);padding:4px 10px;border-radius:5px;cursor:pointer;margin-right:8px">Restore</button>
+    </div>`).join('')+'</div>';
+}
+
+function selectItem(e, id) {
+  if (e.metaKey || e.ctrlKey) {
+    selected.has(id) ? selected.delete(id) : selected.add(id);
+  } else if (e.shiftKey) {
+    selected.add(id);
+  } else {
+    if (selected.has(id) && selected.size === 1) { selected.clear(); }
+    else { selected.clear(); selected.add(id); }
+  }
+  render();
+}
+
+function nav(section) {
+  currentSection = section;
+  currentFolder = null;
+  selected.clear();
+  searchQuery = '';
+  document.getElementById('search-input').value = '';
+  const titles = {'my-drive':'My Drive','shared':'Shared with me','recent':'Recent','starred':'Starred','trash':'Trash'};
+  document.getElementById('breadcrumb').innerHTML = `<span>${titles[section]||section}</span>`;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  render();
+}
+
+function openFolder(name) {
+  currentFolder = name;
+  selected.clear();
+  document.getElementById('breadcrumb').innerHTML = `<span onclick="nav('my-drive')">My Drive</span><span class="sep">›</span><span>${name}</span>`;
+  render();
+}
+
+function setView(v) {
+  currentView = v;
+  document.getElementById('vtog-list').classList.toggle('active', v==='list');
+  document.getElementById('vtog-grid').classList.toggle('active', v==='grid');
+  render();
+}
+
+function doSearch(q) {
+  searchQuery = q.toLowerCase();
+  render();
+}
+
+function triggerUpload() { document.getElementById('file-input').click(); }
+
+function handleFileInput(e) {
+  const fls = Array.from(e.target.files);
+  fls.forEach(f => {
+    const ext = f.name.split('.').pop().toLowerCase();
+    const typeMap = {pdf:'pdf',jpg:'img',jpeg:'img',png:'img',gif:'img',docx:'doc',doc:'doc',xlsx:'sheet',xls:'sheet',mp4:'video',zip:'zip',sh:'code',js:'code',py:'code'};
+    files.unshift({ id:'uf'+Date.now()+Math.random(), name:f.name, type:typeMap[ext]||'default', size:formatSize(f.size), modified:'Today', starred:false });
+  });
+  e.target.value = '';
+  toast(`${fls.length} file${fls.length!==1?'s':''} uploaded`);
+  render();
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes+' B';
+  if (bytes < 1048576) return Math.round(bytes/1024)+' KB';
+  return (bytes/1048576).toFixed(1)+' MB';
+}
+
+function onDragOver(e) { e.preventDefault(); document.getElementById('drop-overlay').style.display='flex'; }
+function onDragLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) document.getElementById('drop-overlay').style.display='none'; }
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-overlay').style.display='none';
+  const fls = Array.from(e.dataTransfer.files);
+  if (!fls.length) return;
+  fls.forEach(f => {
+    const ext = f.name.split('.').pop().toLowerCase();
+    const typeMap = {pdf:'pdf',jpg:'img',jpeg:'img',png:'img',docx:'doc',xlsx:'sheet',mp4:'video',zip:'zip',js:'code',py:'code'};
+    files.unshift({ id:'df'+Date.now()+Math.random(), name:f.name, type:typeMap[ext]||'default', size:formatSize(f.size), modified:'Today', starred:false });
+  });
+  toast(`${fls.length} file${fls.length!==1?'s':''} uploaded`);
+  render();
+}
+
+function onItemCtx(e, id) {
+  e.preventDefault(); e.stopPropagation();
+  ctxTarget = id;
+  if (!selected.has(id)) { selected.clear(); selected.add(id); render(); }
+  const item = [...files,...folders].find(f=>f.id===id);
+  if (item) document.getElementById('ctx-star-label').textContent = item.starred ? 'Remove from starred' : 'Add to starred';
+  const menu = document.getElementById('ctx-menu');
+  menu.style.display = 'block';
+  menu.style.left = Math.min(e.clientX, window.innerWidth-170)+'px';
+  menu.style.top = Math.min(e.clientY, window.innerHeight-220)+'px';
+}
+
+function onContentCtx(e) {
+  if (e.target === e.currentTarget) { e.preventDefault(); }
+}
+
+function ctxAction(action) {
+  document.getElementById('ctx-menu').style.display='none';
+  if (!ctxTarget) return;
+  const item = [...files,...folders].find(f=>f.id===ctxTarget);
+  if (!item) return;
+  if (action==='delete') { trashItems.push(ctxTarget); selected.delete(ctxTarget); document.getElementById('trash-badge').textContent=trashItems.length; toast('Moved to trash'); }
+  else if (action==='star') { item.starred = !item.starred; toast(item.starred?'Added to starred':'Removed from starred'); }
+  else if (action==='download') toast('Downloading '+item.name);
+  else if (action==='share') toast('Share link copied for '+item.name);
+  else if (action==='rename') {
+    const n = prompt('Rename to:', item.name);
+    if (n && n.trim()) { item.name = n.trim(); toast('Renamed successfully'); }
+  }
+  else if (action==='copy') { files.unshift({...item, id:'cp'+Date.now(), name:'Copy of '+item.name, modified:'Today'}); toast('Copy created'); }
+  else if (action==='move') toast('Feature: move to folder');
+  else if (action==='open') toast('Opening '+item.name);
+  render();
+}
+
+function restoreItem(id) {
+  trashItems = trashItems.filter(t=>t!==id);
+  document.getElementById('trash-badge').textContent=trashItems.length||0;
+  toast('Restored');
+  render();
+}
+
+function emptyTrash() {
+  trashItems.forEach(id => {
+    const fi = files.findIndex(f=>f.id===id);
+    if(fi>-1) files.splice(fi,1);
+    const fdi = folders.findIndex(f=>f.id===id);
+    if(fdi>-1) folders.splice(fdi,1);
+  });
+  trashItems=[];
+  document.getElementById('trash-badge').textContent=0;
+  toast('Trash emptied');
+  render();
+}
+
+function updateStatus() {
+  const allCount = files.filter(f=>!trashItems.includes(f.id)).length;
+  document.getElementById('status-count').textContent = allCount+' items';
+  const selCount = selected.size;
+  const info = document.getElementById('sel-info');
+  if (selCount>0) {
+    info.innerHTML = `<span class="sel-info">${selCount} selected</span>`;
+  } else {
+    info.innerHTML='';
+  }
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display='block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.style.display='none', 2200);
+}
+
+document.addEventListener('click', e => {
+  const menu = document.getElementById('ctx-menu');
+  if (!menu.contains(e.target)) menu.style.display='none';
+});
+
+render();
+</script>
